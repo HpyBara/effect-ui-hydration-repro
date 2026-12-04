@@ -1,0 +1,19 @@
+{
+  "name": "effect-ui-hydration-repro",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "serve": "node src/server.ts",
+    "browsers": "playwright-core install chromium webkit",
+    "repro": "vite build && node src/repro.ts"
+  },
+  "dependencies": {
+    "effect": "4.2.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1",
+    "vite": "8.4.1"
+  }
+}
