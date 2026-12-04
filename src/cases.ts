@@ -7,10 +7,13 @@ import {
   Empty,
   fallback,
   LazyProvidedPage,
+  Nothing,
   Outlet,
   OutletLive,
   Panel,
   PanelLive,
+  PageOutlet,
+  PlacesLive,
   type Theme,
   ThemeBusy,
   ThemeLater,
@@ -46,6 +49,11 @@ const lazyAfter = (empty: boolean): Body<never> => (h) => [
 ]
 const PageAfterEmpty = section("PageSection", lazyAfter(true))
 const PageAlone = section("PageSection", lazyAfter(false))
+const placesAfterEmpty: Body<Nothing | PageOutlet> = (h) => [
+  Nothing.render(h, { key: "nothing", fallback: () => fallback(h, "place") }),
+  PageOutlet.render(h, { key: "outlet", fallback: () => fallback(h, "place") })
+]
+const PlacesSection = section("PlacesSection", placesAfterEmpty)
 const PageAfterEmptyWithLayer = PageAfterEmpty.pipe(Component.provide(ThemeNow))
 
 export const cases = {
@@ -54,7 +62,8 @@ export const cases = {
   case2control: root("Case2Control", (h) => [PanelNow(h, {})], PanelLive),
   case3: root("Case3", (h) => [PageAfterEmpty(h, {})], Layer.empty),
   case3control: root("Case3Control", (h) => [PageAlone(h, {})], Layer.empty),
-  case3layer: root("Case3Layer", (h) => [PageAfterEmptyWithLayer(h, {})], Layer.empty)
+  case3layer: root("Case3Layer", (h) => [PageAfterEmptyWithLayer(h, {})], Layer.empty),
+  case3places: root("Case3Places", (h) => [PlacesSection(h, {})], PlacesLive)
 } as const
 
 export type CaseName = keyof typeof cases

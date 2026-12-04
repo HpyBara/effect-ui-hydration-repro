@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises"
 import { createServer, type Server } from "node:http"
-import { extname, join } from "node:path"
+import { join } from "node:path"
 import * as Effect from "effect/Effect"
 import * as HtmlServer from "effect/ui/html/HtmlServer"
 import { cases, type CaseName } from "./cases.ts"
@@ -21,7 +21,6 @@ new MutationObserver((records) => {
 const template = (entry: string) =>
   `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="app"><!--app-html--></div><script>${watch}</script><script type="module" src="/${entry}"></script></body></html>`
 
-const types: Record<string, string> = { ".js": "text/javascript", ".css": "text/css" }
 
 export const start = async (port: number): Promise<Server> => {
   const manifest = JSON.parse(await readFile(join(dist, ".vite/manifest.json"), "utf8"))
@@ -30,7 +29,7 @@ export const start = async (port: number): Promise<Server> => {
     const path = new URL(request.url ?? "/", "http://localhost").pathname
     if (path.startsWith("/assets/")) {
       const body = await readFile(join(dist, path)).catch(() => undefined)
-      response.writeHead(body === undefined ? 404 : 200, { "content-type": types[extname(path)] ?? "text/plain" })
+      response.writeHead(body === undefined ? 404 : 200, { "content-type": "text/javascript" })
       return response.end(body)
     }
     const name = path.slice(1)

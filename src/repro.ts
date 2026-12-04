@@ -16,13 +16,15 @@ const SETTLE_MS = 500
 const runs: ReadonlyArray<Run> = [
   { label: "case 1: lazy child in a Feature place, root Layer late at 6x CPU", path: "/case1", browser: "chromium", cpu: 6, drift: true },
   { label: "case 1 control: the same page at 1x CPU", path: "/case1", browser: "chromium", drift: false },
-  { label: "case 1 control: 6x CPU, lazy module loaded before hydrate", path: "/case1?preload", browser: "chromium", cpu: 6, drift: true },
+  { label: "case 1 variant: 6x CPU, lazy module loaded before hydration (case 2 stays)", path: "/case1?preload", browser: "chromium", cpu: 6, drift: true },
   { label: "case 2: Feature place in a component whose provided Layer yields", path: "/case2", browser: "webkit", drift: true },
+  { label: "case 2 in Chromium: the same DOM result", path: "/case2", browser: "chromium", drift: true },
   { label: "case 2 control: the same component, Layer.succeed", path: "/case2control", browser: "webkit", drift: false },
   { label: "case 3: empty child, then a lazy child with a Layer", path: "/case3", browser: "chromium", drift: true },
   { label: "case 3 control: no empty child before it", path: "/case3control", browser: "chromium", drift: false },
-  { label: "case 3 control: lazy module loaded before hydrate", path: "/case3?preload", browser: "chromium", drift: false },
-  { label: "case 3 variant: a Layer on the parent does not help", path: "/case3layer", browser: "chromium", drift: true }
+  { label: "case 3 control: lazy module loaded before hydration", path: "/case3?preload", browser: "chromium", drift: false },
+  { label: "case 3 variant: a Layer on the parent does not help", path: "/case3layer", browser: "chromium", drift: true },
+  { label: "case 3 variant: an empty Feature place, then a Feature place with the lazy child", path: "/case3places", browser: "chromium", drift: true }
 ]
 
 const measure = () => {
@@ -38,7 +40,7 @@ const measure = () => {
   }
 }
 
-const one = async (browser: Browser, run: Run) => {
+const openAndMeasure = async (browser: Browser, run: Run) => {
   const page = await browser.newPage()
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
@@ -67,7 +69,7 @@ try {
   for (const run of runs) {
     const browser = open.get(run.browser) ?? (await launchers[run.browser].launch())
     open.set(run.browser, browser)
-    const { added, removed, fallbacks, articles, errors } = await one(browser, run)
+    const { added, removed, fallbacks, articles, errors } = await openAndMeasure(browser, run)
     const drift = added > 0 || removed > 0
     if (drift !== run.drift) unexpected++
     const cpu = run.cpu === undefined ? "" : `, CPU ${run.cpu}x`

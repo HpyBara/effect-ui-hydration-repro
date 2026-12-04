@@ -65,3 +65,25 @@ export const Empty = Html.component({ name: "Empty", model: Schema.Struct({}), m
   update: ($) => $.model,
   view: () => View.text("")
 })
+
+export class Nothing extends Feature.Service<Nothing>()("Nothing", { props: Schema.Struct({}) }) {}
+
+export class PageOutlet extends Feature.Service<PageOutlet>()("PageOutlet", { props: Schema.Struct({}) }) {}
+
+export const PlacesLive = Layer.mergeAll(
+  Nothing.toLayer(
+    Html.component({ name: "NothingView", props: Nothing.props, model: Schema.Struct({}), message: Schema.Never }).make({
+      init: () => ({}),
+      update: ($) => $.model,
+      view: () => View.text("")
+    })
+  ),
+  PageOutlet.toLayer(
+    Html.component({ name: "PageOutletView", props: PageOutlet.props, model: Schema.Struct({}), message: Schema.Never })
+      .make({
+        init: () => ({}),
+        update: ($) => $.model,
+        view: (h) => LazyProvidedPage(h, { key: "page", fallback: () => fallback(h, "page") })
+      })
+  )
+)
